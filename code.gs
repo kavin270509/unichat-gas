@@ -1,4 +1,4 @@
-const UNIVERSITY_DOMAIN = "@university.edu"; // Change to your university's domain (or set to "" to allow any email during testing)
+const UNIVERSITY_DOMAIN = "@stud.tiss.ac.in"; // Change to your university's domain (or set to "" to allow any email during testing)
 const VAULT_FOLDER_NAME = "UniChat_Encrypted_Vault";
 
 function doGet() {
