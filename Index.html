@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #dadbd3; height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+    /* Login Screen */
+    #loginScreen { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; width: 380px; }
+    #loginScreen h2 { color: #008069; margin-bottom: 0.5rem; }
+    #loginScreen p { color: #667781; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    #loginScreen input { width: 100%; padding: 0.8rem; border: 1px solid #d1d7db; border-radius: 8px; margin-bottom: 1rem; font-size: 1rem; }
+    #loginScreen button { width: 100%; padding: 0.8rem; background: #00a884; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    #loginScreen button:hover { background: #008f6f; }
+
+    /* Main App Layout */
+    #appContainer { display: none; width: 95vw; max-width: 1150px; height: 92vh; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.12); border-radius: 4px; overflow: hidden; position: relative; }
+    
+    /* Left Sidebar */
+    .sidebar { width: 32%; background: #fff; border-right: 1px solid #e9edef; display: flex; flex-direction: column; position: relative; }
+    .sidebar-header { background: #f0f2f5; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e9edef; cursor: pointer; }
+    .sidebar-header:hover { background: #e9edef; }
+    .my-profile-trigger { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .e2e-pill { font-size: 0.7rem; background: #d9fdd3; color: #008069; padding: 3px 8px; border-radius: 12px; font-weight: 600; flex-shrink: 0; }
+    
+    .search-box { padding: 8px 12px; background: #fff; border-bottom: 1px solid #f0f2f5; }
+    .search-box input { width: 100%; background: #f0f2f5; border: none; padding: 8px 14px; border-radius: 8px; outline: none; font-size: 0.9rem; }
+    .contact-list { flex: 1; overflow-y: auto; }
+    .contact-item { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #f5f6f6; transition: background 0.15s; }
+    .contact-item:hover, .contact-item.active { background: #f0f2f5; }
+    
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: #00a884; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1rem; margin-right: 12px; flex-shrink: 0; object-fit: cover; }
+    .contact-info { overflow: hidden; }
+    .contact-name { font-size: 0.95rem; color: #111b21; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .contact-sub { font-size: 0.78rem; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Profile Drawer */
+    #profileDrawer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 20; display: none; flex-direction: column; }
+    .drawer-header { background: #008069; color: white; padding: 18px 20px; display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 1.05rem; }
+    .drawer-back { background: none; border: none; color: white; font-size: 1.3rem; cursor: pointer; }
+    .drawer-body { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; overflow-y: auto; }
+    .profile-pic-wrap { position: relative; cursor: pointer; }
+    .profile-pic-large { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: #00a884; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .field-card { width: 100%; background: white; padding: 12px 16px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .field-card label { display: block; font-size: 0.78rem; color: #008069; font-weight: 600; margin-bottom: 4px; }
+    .field-card input { width: 100%; border: none; border-bottom: 1px solid #d1d7db; padding: 6px 0; font-size: 0.95rem; outline: none; }
+    .save-profile-btn { width: 100%; padding: 10px; background: #00a884; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .save-profile-btn:hover { background: #008f6f; }
+
+    /* Chat Area */
+    .chat-area { flex: 1; display: flex; flex-direction: column; background: #efeae2; }
+    .chat-header { background: #f0f2f5; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e9edef; }
+    .chat-header-info { display: flex; align-items: center; }
+
+    .messages-box { flex: 1; padding: 20px 6%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .e2e-banner { align-self: center; background: #ffeecd; color: #54656f; font-size: 0.78rem; padding: 6px 14px; border-radius: 8px; margin-bottom: 12px; text-align: center; box-shadow: 0 1px 1px rgba(0,0,0,0.06); }
+    
+    .bubble { max-width: 72%; padding: 8px 12px; border-radius: 8px; font-size: 0.92rem; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,0.08); word-wrap: break-word; position: relative; }
+    .bubble.sent { align-self: flex-end; background: #d9fdd3; color: #111b21; border-top-right-radius: 0; }
+    .bubble.received { align-self: flex-start; background: #ffffff; color: #111b21; border-top-left-radius: 0; }
+    .bubble-meta { font-size: 0.68rem; color: #667781; text-align: right; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+    .ticks { color: #53bdeb; font-weight: bold; }
+
+    /* Delete Button */
+    .del-btn { background: none; border: none; color: #8696a0; cursor: pointer; font-size: 0.78rem; margin-left: 4px; opacity: 0.4; transition: opacity 0.15s, color 0.15s; }
+    .bubble.sent:hover .del-btn { opacity: 1; }
+    .del-btn:hover { color: #e11d48; }
+
+    /* Media Attachment Card inside Bubble */
+    .file-card { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 6px; display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+    .file-title { font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+    .file-size { font-size: 0.75rem; color: #54656f; }
+    .decrypt-btn { background: #008069; color: white; border: none; padding: 7px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; font-weight: 500; }
+    .decrypt-btn:hover { background: #006653; }
+    .media-preview img, .media-preview video { max-width: 100%; max-height: 260px; border-radius: 6px; margin-top: 6px; display: block; }
+    .media-preview audio { width: 240px; height: 36px; margin-top: 4px; }
+
+    /* Input Bar & Voice Recorder */
+    .chat-input-bar { background: #f0f2f5; padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+    .icon-btn { background: none; border: none; font-size: 1.35rem; cursor: pointer; color: #54656f; padding: 6px; border-radius: 50%; transition: background 0.15s; }
+    .icon-btn:hover { background: #e2e6e9; color: #111b21; }
+    .icon-btn.recording { background: #fee2e2; color: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    
+    .chat-input-bar input[type="text"] { flex: 1; padding: 11px 15px; border: none; border-radius: 8px; outline: none; font-size: 0.95rem; background: #fff; }
+    .send-btn { background: #00a884; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; flex-shrink: 0; }
+    .send-btn:hover { background: #008f6f; }
+
+    #emptyChat { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #f0f2f5; color: #667781; text-align: center; padding: 2rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <h2>UniChat 🔒</h2>
+    <p>End-to-End Encrypted Campus Chat, Media & Voice</p>
+    <input type="email" id="loginEmail" placeholder="Enter your @university.edu email" onkeypress="if(event.key==='Enter') startApp()">
+    <button onclick="startApp()" id="loginBtn">Continue to Chats</button>
+  </div>
+
+  <!-- Main WhatsApp Container -->
+  <div id="appContainer">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+      <!-- Profile Editor Drawer -->
+      <div id="profileDrawer">
+        <div class="drawer-header">
+          <button class="drawer-back" onclick="toggleProfileDrawer(false)">←</button>
+          <span>Your Campus Profile</span>
+        </div>
+        <div class="drawer-body">
+          <label class="profile-pic-wrap" title="Click to change profile picture">
+            <div id="drawerAvatarPreview" class="profile-pic-large">U</div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+          </label>
+          <span style="font-size:0.75rem; color:#667781;">Tap circle to upload photo</span>
+
+          <div class="field-card">
+            <label>Your Name</label>
+            <input type="text" id="profNameInput" placeholder="e.g. Aarav Sharma">
+          </div>
+          <div class="field-card">
+            <label>Department / Batch</label>
+            <input type="text" id="profDeptInput" placeholder="e.g. B.Tech CSE • 3rd Year">
+          </div>
+          <button class="save-profile-btn" id="saveProfBtn" onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+
+      <!-- Top Profile Bar -->
+      <div class="sidebar-header" onclick="toggleProfileDrawer(true)" title="Edit your profile">
+        <div class="my-profile-trigger">
+          <div id="myHeaderAvatar" class="avatar" style="margin-right:0;">U</div>
+          <div style="overflow:hidden;">
+            <div id="myDisplayName" style="font-weight:600; font-size:0.92rem; color:#111b21; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Me</div>
+            <div id="myDeptLabel" style="font-size:0.72rem; color:#667781;">Tap to edit profile</div>
+          </div>
+        </div>
+        <span class="e2e-pill">🔒 E2EE</span>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" onkeyup="filterContacts()" placeholder="Search name, department, or email...">
+      </div>
+      <div class="contact-list" id="contactList"></div>
+    </div>
+
+    <!-- Empty Welcome State -->
+    <div id="emptyChat">
+      <h3 style="color:#41525d; font-weight:400; font-size:1.5rem; margin-bottom:0.5rem;">UniChat Web</h3>
+      <p>Select a classmate on the left to send encrypted messages, photos, PDFs, videos, and voice notes.</p>
+    </div>
+
+    <!-- Active Chat Window -->
+    <div class="chat-area" id="activeChat" style="display: none;">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div id="peerAvatarWrap"></div>
+          <div>
+            <div class="contact-name" id="peerName">Student Name</div>
+            <div class="contact-sub" id="peerSub">Department • 🔒 End-to-end encrypted</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="messages-box" id="messagesBox"></div>
+
+      <div class="chat-input-bar">
+        <button class="icon-btn" title="Send encrypted Photo, PDF, Video, or File" onclick="document.getElementById('fileAttachment').click()">📎</button>
+        <input type="file" id="fileAttachment" style="display:none" onchange="handleFileSelect(event)">
+        <input type="text" id="msgInput" placeholder="Type an encrypted message..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="icon-btn" id="micBtn" title="Record encrypted voice message" onclick="toggleVoiceRecording()">🎤</button>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let myEmail = "";
+  let myProfile = { displayName: "", department: "", avatarData: "" };
+  let myKeyPair = null;
+  let allContacts = [];
+  let activePeer = null;
+  let pollTimer = null;
+  let lastThreadSignature = "";
+
+  // Voice recording state
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let recordingStartTime = 0;
+
+  // Chunked Base64 converters (prevents browser stack overflow on PDFs/Images/Videos)
+  function bufToB64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function b64ToBuf(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function renderAvatarHtml(avatarData, fallbackLetter, sizePx = 42) {
+    const letter = (fallbackLetter || "U").toUpperCase();
+    if (avatarData && avatarData.startsWith("data:image")) {
+      return `<img src="${avatarData}" class="avatar" style="width:${sizePx}px;height:${sizePx}px;">`;
+    }
+    return `<div class="avatar" style="width:${sizePx}px;height:${sizePx}px;">${letter}</div>`;
+  }
+
+  // Helper to wrap google.script.run in a clean Promise
+  function runGAS(funcName, ...args) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject)[funcName](...args);
+    });
+  }
+
+  // 1. Login & Key Initialization
+  async function startApp() {
+    myEmail = document.getElementById('loginEmail').value.trim().toLowerCase();
+    if (!myEmail || !myEmail.includes('@')) return alert("Please enter a valid university email.");
+
+    const btn = document.getElementById('loginBtn');
+    btn.innerText = "Securing session...";
+    btn.disabled = true;
+
+    try {
+      const savedPriv = localStorage.getItem('privKey_' + myEmail);
+      const savedPub = localStorage.getItem('pubKey_' + myEmail);
+      let pubJwkStr = "";
+
+      if (savedPriv && savedPub) {
+        const privateKey = await crypto.subtle.importKey("jwk", JSON.parse(savedPriv), { name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+        const publicKey = await crypto.subtle.importKey("jwk", JSON.parse(savedPub), { name: "ECDH", namedCurve: "P-256" }, true, []);
+        myKeyPair = { privateKey, publicKey };
+        pubJwkStr = savedPub;
+      } else {
+        myKeyPair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+        const pubJwk = await crypto.subtle.exportKey("jwk", myKeyPair.publicKey);
+        const privJwk = await crypto.subtle.exportKey("jwk", myKeyPair.privateKey);
+        pubJwkStr = JSON.stringify(pubJwk);
+        localStorage.setItem('privKey_' + myEmail, JSON.stringify(privJwk));
+        localStorage.setItem('pubKey_' + myEmail, pubJwkStr);
+      }
+
+      const prof = await runGAS("registerPublicKey", myEmail, pubJwkStr);
+      myProfile = prof || { displayName: myEmail.split('@')[0], department: "Student", avatarData: "" };
+      updateMyHeaderUI();
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'flex';
+      loadContacts();
+      setInterval(loadContacts, 15000);
+    } catch (err) {
+      btn.innerText = "Continue to Chats";
+      btn.disabled = false;
+      alert("Login error: " + err.message);
+    }
+  }
+
+  // 2. Profile Management
+  function updateMyHeaderUI() {
+    const name = myProfile.displayName || myEmail.split('@')[0];
+    document.getElementById('myDisplayName').innerText = name;
+    document.getElementById('myDeptLabel').innerText = myProfile.department || "Tap to edit profile";
+    
+    const headerAvatar = document.getElementById('myHeaderAvatar');
+    if (myProfile.avatarData && myProfile.avatarData.startsWith("data:image")) {
+      headerAvatar.outerHTML = `<img id="myHeaderAvatar" src="${myProfile.avatarData}" class="avatar" style="width:38px;height:38px;margin-right:0;">`;
+    } else {
+      headerAvatar.outerHTML = `<div id="myHeaderAvatar" class="avatar" style="width:38px;height:38px;margin-right:0;">${name[0].toUpperCase()}</div>`;
+    }
+  }
+
+  function toggleProfileDrawer(show) {
+    const drawer = document.getElementById('profileDrawer');
+    drawer.style.display = show ? 'flex' : 'none';
+    if (show) {
+      document.getElementById('profNameInput').value = myProfile.displayName || myEmail.split('@')[0];
+      document.getElementById('profDeptInput').value = myProfile.department || "";
+      updateDrawerAvatarPreview();
+    }
+  }
+
+  function updateDrawerAvatarPreview() {
+    const el = document.getElementById('drawerAvatarPreview');
+    const name = document.getElementById('profNameInput').value.trim() || myProfile.displayName || myEmail.split('@')[0];
+    if (myProfile.avatarData && myProfile.avatarData.startsWith("data:image")) {
+      el.outerHTML = `<img id="drawerAvatarPreview" src="${myProfile.avatarData}" class="profile-pic-large">`;
+    } else {
+      el.outerHTML = `<div id="drawerAvatarPreview" class="profile-pic-large">${name[0].toUpperCase()}</div>`;
+    }
+  }
+
+  function handleAvatarUpload(e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 120;
+        canvas.height = 120;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 120, 120);
+        myProfile.avatarData = canvas.toDataURL('image/jpeg', 0.75);
+        updateDrawerAvatarPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveProfile() {
+    const name = document.getElementById('profNameInput').value.trim() || myEmail.split('@')[0];
+    const dept = document.getElementById('profDeptInput').value.trim() || "Student";
+    const btn = document.getElementById('saveProfBtn');
+    btn.innerText = "Saving...";
+    btn.disabled = true;
+
+    try {
+      const res = await runGAS("updateUserProfile", myEmail, name, dept, myProfile.avatarData || "");
+      if (res !== "Saved") throw new Error(res);
+      myProfile.displayName = name;
+      myProfile.department = dept;
+      updateMyHeaderUI();
+      toggleProfileDrawer(false);
+    } catch (err) {
+      alert("Failed to save profile: " + err.message);
+    } finally {
+      btn.innerText = "Save Profile";
+      btn.disabled = false;
+    }
+  }
+
+  // 3. Contact List
+  async function loadContacts() {
+    try {
+      allContacts = await runGAS("getContacts", myEmail);
+      filterContacts();
+    } catch (e) {}
+  }
+
+  function renderContacts(list) {
+    const container = document.getElementById('contactList');
+    container.innerHTML = list.length ? "" : "<p style='padding:1rem;color:#667781;font-size:0.85rem;'>No other students registered yet.</p>";
+    list.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'contact-item' + (activePeer && activePeer.email === c.email ? ' active' : '');
+      div.innerHTML = `
+        ${renderAvatarHtml(c.avatarData, c.displayName[0])}
+        <div class="contact-info">
+          <div class="contact-name">${escapeHtml(c.displayName)}</div>
+          <div class="contact-sub">${escapeHtml(c.department)} • ${escapeHtml(c.email)}</div>
+        </div>`;
+      div.onclick = () => selectPeer(c);
+      container.appendChild(div);
+    });
+  }
+
+  function filterContacts() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    renderContacts(allContacts.filter(c =>
+      c.displayName.toLowerCase().includes(q) ||
+      c.department.toLowerCase().includes(q) ||
+      c.email.toLowerCase().includes(q)
+    ));
+  }
+
+  // 4. Chat Selection & 1.5s Sequential Polling
+  function selectPeer(peer) {
+    activePeer = peer;
+    lastThreadSignature = "";
+    document.getElementById('emptyChat').style.display = 'none';
+    document.getElementById('activeChat').style.display = 'flex';
+    
+    document.getElementById('peerName').innerText = peer.displayName;
+    document.getElementById('peerSub').innerText = `${peer.department} (${peer.email}) • 🔒 E2EE`;
+    document.getElementById('peerAvatarWrap').innerHTML = renderAvatarHtml(peer.avatarData, peer.displayName[0]);
+    
+    filterContacts();
+    if (pollTimer) clearTimeout(pollTimer);
+    pollLoop();
+  }
+
+  async function pollLoop() {
+    if (!activePeer) return;
+    await loadThread();
+    pollTimer = setTimeout(pollLoop, 1500);
+  }
+
+  async function deriveSharedSecret(theirPublicKeyJwk) {
+    const theirPubKey = await crypto.subtle.importKey("jwk", JSON.parse(theirPublicKeyJwk), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    return await crypto.subtle.deriveKey(
+      { name: "ECDH", public: theirPubKey },
+      myKeyPair.privateKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  // 5. Send Text Message
+  async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text || !activePeer) return;
+    input.value = "";
+
+    appendTextBubble(text, "Sending...", true);
+    try {
+      const sharedKey = await deriveSharedSecret(activePeer.publicKey);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, sharedKey, new TextEncoder().encode(text));
+      await runGAS("sendEncryptedMessage", myEmail, activePeer.email, bufToB64(ciphertext), bufToB64(iv));
+      lastThreadSignature = "";
+      loadThread();
+    } catch (err) {
+      alert("Send failed: " + err.message);
+    }
+  }
+
+  // 6. Chunked Encrypt & Upload for Pictures, PDFs, Videos & Voice Notes
+  function handleFileSelect(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file || !activePeer) return;
+    uploadEncryptedBinary(file, file.name, file.type || "application/octet-stream");
+  }
+
+  async function uploadEncryptedBinary(blobOrFile, fileName, mimeType) {
+    if (!activePeer) return;
+    if (blobOrFile.size > 20 * 1024 * 1024) {
+      return alert("Please keep files under 20 MB.");
+    }
+
+    const box = document.getElementById('messagesBox');
+    const statusDiv = document.createElement('div');
+    statusDiv.className = 'bubble sent';
+    statusDiv.innerHTML = `<div>⏳ Encrypting "${escapeHtml(fileName)}"...</div>`;
+    box.appendChild(statusDiv);
+    box.scrollTop = box.scrollHeight;
+
+    try {
+      const fileBuf = await blobOrFile.arrayBuffer();
+      const sharedKey = await deriveSharedSecret(activePeer.publicKey);
+
+      // Encrypt binary data locally
+      const fileIv = crypto.getRandomValues(new Uint8Array(12));
+      const encryptedFileBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv: fileIv }, sharedKey, fileBuf);
+      const fullEncryptedB64 = bufToB64(encryptedFileBuf);
+
+      // Upload in 750 KB chunks so google.script.run never hits payload limits
+      const driveFileId = await runGAS("initEncryptedUpload");
+      const CHUNK_SIZE = 750000;
+      const totalChunks = Math.ceil(fullEncryptedB64.length / CHUNK_SIZE);
+
+      for (let i = 0; i < totalChunks; i++) {
+        statusDiv.innerHTML = `<div>⏳ Uploading encrypted file (${Math.round(((i + 1) / totalChunks) * 100)}%)...</div>`;
+        const chunk = fullEncryptedB64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        await runGAS("appendEncryptedChunk", driveFileId, chunk);
+      }
+
+      // Encrypt metadata & save message row
+      const metaObj = {
+        name: fileName,
+        mime: mimeType,
+        size: (blobOrFile.size / 1024).toFixed(1) + " KB",
+        fileIv: bufToB64(fileIv)
+      };
+      const metaIv = crypto.getRandomValues(new Uint8Array(12));
+      const encryptedMetaBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv: metaIv }, sharedKey, new TextEncoder().encode(JSON.stringify(metaObj)));
+
+      await runGAS("finalizeEncryptedFile", myEmail, activePeer.email, bufToB64(encryptedMetaBuf), bufToB64(metaIv), driveFileId);
+      lastThreadSignature = "";
+      loadThread();
+    } catch (err) {
+      statusDiv.innerHTML = `<div>❌ Upload failed: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  // 7. Voice Message Recording (Tap Mic to Start, Tap Stop to Encrypt & Send)
+  async function toggleVoiceRecording() {
+    if (!activePeer) return alert("Select a classmate first.");
+    const micBtn = document.getElementById('micBtn');
+    const msgInput = document.getElementById('msgInput');
+
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const durationSec = Math.max(1, Math.round((Date.now() - recordingStartTime) / 1000));
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          const ext = mime.includes("mp4") ? "m4a" : "webm";
+          const audioBlob = new Blob(audioChunks, { type: mime });
+          uploadEncryptedBinary(audioBlob, `Voice Note (${durationSec}s).${ext}`, mime);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordingStartTime = Date.now();
+        micBtn.classList.add('recording');
+        micBtn.innerText = "⏹️";
+        micBtn.title = "Stop & send voice note";
+        msgInput.placeholder = "🔴 Recording voice note... Tap ⏹️ to send";
+      } catch (err) {
+        alert("Microphone access denied or unavailable: " + err.message);
+      }
+    } else {
+      isRecording = false;
+      micBtn.classList.remove('recording');
+      micBtn.innerText = "🎤";
+      micBtn.title = "Record encrypted voice message";
+      msgInput.placeholder = "Type an encrypted message...";
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    }
+  }
+
+  // 8. Load & Decrypt Thread
+  async function loadThread() {
+    if (!activePeer) return;
+    const currentPeerEmail = activePeer.email;
+    try {
+      const sharedKey = await deriveSharedSecret(activePeer.publicKey);
+      const messages = await runGAS("fetchConversation", myEmail, currentPeerEmail);
+      if (!activePeer || activePeer.email !== currentPeerEmail) return;
+
+      const currentSignature = messages.map(m => m.msgId).join("|");
+      if (currentSignature !== lastThreadSignature) {
+        lastThreadSignature = currentSignature;
+        const box = document.getElementById('messagesBox');
+        box.innerHTML = `<div class="e2e-banner">🔒 Messages, photos, PDFs, videos, and voice notes are end-to-end encrypted.</div>`;
+
+        for (const msg of messages) {
+          const isSent = msg.sender === myEmail;
+          try {
+            const decryptedBuf = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: b64ToBuf(msg.iv) },
+              sharedKey,
+              b64ToBuf(msg.ciphertext)
+            );
+            const plain = new TextDecoder().decode(decryptedBuf);
+
+            if (msg.msgType === "file") {
+              const meta = JSON.parse(plain);
+              appendFileBubble(meta, msg.fileId, msg.timestamp, isSent, msg.msgId);
+            } else {
+              appendTextBubble(plain, msg.timestamp, isSent, msg.msgId);
+            }
+          } catch (e) {
+            appendTextBubble("⚠️ Encrypted with an older key", msg.timestamp, isSent, msg.msgId);
+          }
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+    } catch (e) {}
+  }
+
+  function appendTextBubble(text, time, isSent, msgId = "") {
+    const box = document.getElementById('messagesBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isSent ? 'sent' : 'received');
+    const delHtml = (isSent && msgId) ? `<button class="del-btn" title="Delete for everyone" onclick="handleDeleteMsg('${msgId}', this)">🗑️</button>` : '';
+    div.innerHTML = `
+      <div>${escapeHtml(text)}</div>
+      <div class="bubble-meta">${time} ${isSent ? '<span class="ticks">✓✓</span>' : ''} ${delHtml}</div>`;
+    box.appendChild(div);
+  }
+
+  function appendFileBubble(meta, fileId, time, isSent, msgId = "") {
+    const box = document.getElementById('messagesBox');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (isSent ? 'sent' : 'received');
+    const isAudio = meta.mime.startsWith('audio/');
+    const icon = isAudio ? '🎤' : meta.mime.startsWith('image/') ? '🖼️' : meta.mime.startsWith('video/') ? '🎬' : meta.mime === 'application/pdf' ? '📄' : '📁';
+    const containerId = 'media_' + fileId;
+    const delHtml = (isSent && msgId) ? `<button class="del-btn" title="Delete for everyone" onclick="handleDeleteMsg('${msgId}', this)">🗑️</button>` : '';
+    const btnLabel = isAudio ? '▶️ Decrypt & Play Voice Note' : '🔓 Decrypt & View / Download';
+
+    div.innerHTML = `
+      <div class="file-card">
+        <div class="file-title">${icon} ${escapeHtml(meta.name)}</div>
+        <div class="file-size">${escapeHtml(meta.size)} • Encrypted</div>
+        <button class="decrypt-btn" onclick="decryptAndRenderMedia('${fileId}', '${meta.fileIv}', '${meta.mime}', '${escapeHtml(meta.name)}', '${containerId}', this)">
+          ${btnLabel}
+        </button>
+        <div id="${containerId}" class="media-preview"></div>
+      </div>
+      <div class="bubble-meta">${time} ${isSent ? '<span class="ticks">✓✓</span>' : ''} ${delHtml}</div>`;
+    box.appendChild(div);
+  }
+
+  // 9. Download encrypted string from Drive & decrypt locally in browser
+  async function decryptAndRenderMedia(fileId, fileIvB64, mimeType, fileName, containerId, btn) {
+    btn.innerText = "⏳ Decrypting...";
+    btn.disabled = true;
+
+    try {
+      const encB64 = await runGAS("downloadEncryptedFile", fileId);
+      const sharedKey = await deriveSharedSecret(activePeer.publicKey);
+      const decryptedBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBuf(fileIvB64) },
+        sharedKey,
+        b64ToBuf(encB64)
+      );
+      const blob = new Blob([decryptedBuf], { type: mimeType });
+      const blobUrl = URL.createObjectURL(blob);
+      const container = document.getElementById(containerId);
+
+      if (mimeType.startsWith('audio/')) {
+        container.innerHTML = `<audio src="${blobUrl}" controls autoplay></audio>`;
+      } else if (mimeType.startsWith('image/')) {
+        container.innerHTML = `<img src="${blobUrl}" alt="${fileName}"><br><a href="${blobUrl}" download="${fileName}" style="font-size:0.78rem;color:#008069;">Download Image</a>`;
+      } else if (mimeType.startsWith('video/')) {
+        container.innerHTML = `<video src="${blobUrl}" controls></video><br><a href="${blobUrl}" download="${fileName}" style="font-size:0.78rem;color:#008069;">Download Video</a>`;
+      } else if (mimeType === 'application/pdf') {
+        container.innerHTML = `<a href="${blobUrl}" target="_blank" style="font-size:0.82rem;color:#008069;font-weight:600;">Open PDF in New Tab</a> • <a href="${blobUrl}" download="${fileName}" style="font-size:0.82rem;color:#008069;">Download</a>`;
+      } else {
+        container.innerHTML = `<a href="${blobUrl}" download="${fileName}" style="font-size:0.82rem;color:#008069;font-weight:600;">⬇ Save ${fileName}</a>`;
+      }
+      btn.style.display = "none";
+    } catch (e) {
+      btn.innerText = "❌ Decryption Failed: " + e.message;
+      btn.disabled = false;
+    }
+  }
+
+  // 10. Delete Sent Message for Everyone
+  async function handleDeleteMsg(msgId, btn) {
+    if (!confirm("Delete this message for everyone?")) return;
+    const bubble = btn.closest('.bubble');
+    if (bubble) bubble.style.opacity = "0.4";
+
+    try {
+      await runGAS("deleteMessage", msgId, myEmail);
+      if (bubble) bubble.remove();
+      lastThreadSignature = "";
+      loadThread();
+    } catch (err) {
+      if (bubble) bubble.style.opacity = "1";
+      alert("Could not delete message: " + err.message);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
